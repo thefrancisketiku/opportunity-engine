@@ -1,0 +1,5 @@
+.env.txt
+.env
+output/
+__pycache__/
+desktop.ini

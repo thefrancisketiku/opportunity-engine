@@ -1,0 +1,42 @@
+# Opportunity Engine: weekdays 06:10 WAT find -> draft anything set to Go -> email digest.
+# Also triggered by cron-job.org via workflow_dispatch (GitHub's own cron sometimes drops runs).
+name: opportunity-engine
+on:
+  schedule:
+    - cron: "10 5 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      searches: { description: "Serper searches", default: "24" }
+permissions: { contents: write }
+concurrency: { group: engine, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SHEETS_WEBHOOK_URL: ${{ secrets.SHEETS_WEBHOOK_URL }}
+      SHEETS_TOKEN: ${{ secrets.SHEETS_TOKEN }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      ALERT_TO: ${{ secrets.ALERT_TO }}
+      SHEET_LINK: ${{ vars.SHEET_LINK }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Find
+        run: python -u finder.py --searches ${{ github.event.inputs.searches || '24' }} --cap 0.15
+      - name: Draft anything set to Go
+        run: python -u drafter.py --max 2 --cap 0.60
+        continue-on-error: true
+      - name: Digest email
+        run: python -u digest.py
+        continue-on-error: true
+      - name: Remember read pages (never pay twice)
+        run: |
+          git config user.name "opportunity-bot"; git config user.email "bot@users.noreply.github.com"
+          git add seen_urls.txt && git commit -m "seen $(date -u +%F)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; echo "push failed"

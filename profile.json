@@ -1,0 +1,32 @@
+{
+  "_note": "Verified facts only (source: Achievements master list + memory, 17 Nov 2026). Never invent credentials. Faith-based roles are not used in bios.",
+  "name": "Francis Ketiku",
+  "nationality": "Nigerian",
+  "residence": "Nigeria (NYSC service year, Nov 2026 - ~Nov 2027)",
+  "age_in_2027": 23,
+  "passport": "valid (10 years)",
+  "degree": "B.Eng Mechatronics Engineering, Bowen University, 2026",
+  "technical": ["Digital-twin final-year thesis", "Malaria detection with machine vision", "Visual SLAM", "Machine learning", "AI automation and agents (built a cloud-run lead-finding and outreach engine)"],
+  "work": ["Founder, Yorelore (AI-assisted growth and creative studio; early-stage, first clients)", "Writer, Mercor Project Odin (AI training)", "Upwork freelancer: AI automation and agents", "Self-published puzzle books on Amazon KDP", "YouTube/Substack creator ('figuring it out with you' 20s strategy content)"],
+  "work_experience_years_full_time": 0,
+  "leadership": [
+    "Vice President, Student Union, Bowen University (2025/26), 7,000+ students",
+    "General Secretary, Student Union (2024/25)",
+    "Executive Director, BowenMUN (2024-25); Head of PR and Communications (2023-24)",
+    "Head of Sponsorship and Strategic Partnership, TEDxBowenUniversity 2024 (pioneer)",
+    "Pioneered BUI News, Bowen's digital video news format",
+    "Radio broadcaster, Bowen Radio 101.9 FM: anchored 3 shows and the news (2022-25)",
+    "Anchored a panel for an audience of 6,500",
+    "Head of PR and Communications, The Refinement Conference 2024",
+    "Planning committee, Entrepreneurship Week (2023/24, 2025/26)",
+    "Student delegate, Global Entrepreneurship Festival 2024",
+    "Campus Ambassador, GoLearn and Meristem (2023-25)"
+  ],
+  "awards": ["Broadcaster of the Year 2024", "English News Anchor of the Year 2024", "Breakout OAP of the Year 2024", "Millennium Campus Network (MCN) Fellow 2024", "Certified Business Marketing Consultant 2025"],
+  "english": "Native-level English (English-medium degree); IELTS not yet taken",
+  "goals": "Fully funded master's -> network -> job -> permanent residence -> citizenship. Plan B: talent visas. Build status, platform and meaningful connections. Long-term: time, money and location freedom.",
+  "country_order": ["Canada", "Germany", "Netherlands", "Nordics (Sweden, Finland, Denmark, Norway, Iceland)", "Easier-access countries with digital/tech opportunities (e.g. Ireland, Estonia, Hungary, Poland, Portugal, Lithuania, South Korea, Japan, Singapore, Taiwan, UAE)", "UK", "USA"],
+  "course_lane": "Open: mechatronics, robotics, AI/ML, data, engineering management, tech policy, innovation/entrepreneurship, digital media/marketing tech, or any advanced course that builds on engineering + media + leadership + AI skills and leads to time, money and location freedom.",
+  "membership_lane": "Any society, institute, network or club that raises status and gives access to meaningful connections: leadership, media/broadcasting, PR/communications, marketing, business/entrepreneurship, tech/engineering, policy, international affairs, youth/Commonwealth networks, fellowships and prestigious social clubs.",
+  "hard_rules": ["Skip anything with an application fee (flag uni application fees instead of skipping)", "Skip paid-to-attend summits and 'awards' that sell tables or have hundreds of winners", "Skip citizenship-by-investment", "Never Nigeria-only domestic opportunities unless high-status/international"]
+}
