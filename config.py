@@ -17,6 +17,10 @@ TIERS = {
 }
 
 CATEGORIES = ["scholarship", "fellowship", "speaking", "travel", "membership", "award", "route"]
+# One sheet tab per category (Francis, 17 Nov 2026)
+TABS = {"scholarship": "Scholarships", "fellowship": "Fellowships", "speaking": "Speaking", "travel": "Funded travel",
+        "membership": "Memberships", "award": "Awards", "route": "Routes"}
+OPP_TABS = [t for c, t in TABS.items() if c != "route"]
 
 # Search pool. {Y} = next cycle year. Each run takes a rotating slice so every query comes round every few days.
 # (query, category, freshness) freshness: "" = any time, "qdr:m" = past month, "qdr:w" = past week

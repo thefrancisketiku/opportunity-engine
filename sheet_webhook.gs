@@ -10,7 +10,7 @@ function doPost(e) {
   if (req.action === 'version') return out_({ok: true, version: 1});
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   setup_(ss);
-  const tab = req.tab || 'Opportunities';
+  const tab = req.tab || 'Scholarships';
   const sh = ss.getSheetByName(tab) || ss.insertSheet(tab);
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
@@ -54,7 +54,10 @@ function doPost(e) {
 
 function setup_(ss) {
   const s1 = ss.getSheetByName('Sheet1');
-  if (s1 && !ss.getSheetByName('Opportunities')) s1.setName('Opportunities');
+  if (s1 && !ss.getSheetByName('Scholarships')) s1.setName('Scholarships');
+  ['Scholarships','Fellowships','Speaking','Funded travel','Memberships','Awards','Routes','Drafts'].forEach((n, i) => {
+    if (!ss.getSheetByName(n)) ss.insertSheet(n, i);
+  });
   if (!ss.getSheetByName('Documents')) {
     const d = ss.insertSheet('Documents');
     const rows = [
@@ -90,7 +93,7 @@ function setup_(ss) {
     const h = ss.insertSheet('How it works');
     h.getRange(1, 1, 8, 1).setValues([
       ['Opportunity Engine - Master'],
-      ['1. Every weekday the engine adds new scholarships, fellowships, speaking slots, funded travel, memberships and awards to "Opportunities" (best Score first in the digest email).'],
+      ['1. Every weekday the engine adds new scholarships, fellowships, speaking slots, funded travel, memberships and awards, each on its own tab (best Score first in the digest email).'],
       ['2. Set Status to "Go" on anything you want. Claude drafts the full pack into "Drafts" and sets it to "Drafted".'],
       ['3. Review the draft. Claude fills the portal with you; you click Submit, then set Status to "Submitted".'],
       ['4. "Skip" anything you don\'t want. "Routes" tracks residency/citizenship rule changes.'],

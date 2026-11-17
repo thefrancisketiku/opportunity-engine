@@ -6,7 +6,7 @@ residency-route changes for Francis. Runs daily on GitHub Actions (or locally).
   2. Reads every new page (free) and Claude Haiku 5.5 pulls out each real opportunity on it, checks
      eligibility against profile.json and scores fit 0-10.
   3. Code adds country-tier, funding and deadline points -> Score. Expired, fee-charging or ineligible items are dropped.
-  4. New rows go to the "Opportunities" tab (routes -> "Routes" tab). The sheet is the master: never overwritten.
+  4. New rows go to their category's own tab (Scholarships, Fellowships, Speaking, Funded travel, Memberships, Awards, Routes). The sheet is the master: never overwritten.
 
 Usage:
   python finder.py                       (default: 24 searches, $0.15 Claude cap)
@@ -25,7 +25,7 @@ from common import (HERE, Budget, Claude, SCORER_MODEL, add_lines, domain, load_
                     read_lines, save_json, serper, sheet_append, sheet_rows)
 
 SEEN = HERE / "seen_urls.txt"
-TAB, ROUTES_TAB = "Opportunities", "Routes"
+ROUTES_TAB = config.TABS["route"]
 COLUMNS = ["Date found", "Category", "Title", "Organisation", "Country / region", "Tier", "Funding", "Deadline",
            "Days left", "Fit (0-10)", "Score", "Why it fits", "Eligibility", "Watch-outs", "Fee", "Work exp needed",
            "Docs needed", "Official link", "Found on", "Official page?", "Status", "Notes", "Key"]
@@ -176,7 +176,7 @@ def main():
     # existing keys in the sheet (the sheet is the master)
     existing = set()
     if env.get("SHEETS_WEBHOOK_URL"):
-        for tab in (TAB, ROUTES_TAB):
+        for tab in config.OPP_TABS + [ROUTES_TAB]:
             try:
                 existing |= {r.get("Key", "").lower() for r in sheet_rows(env, tab)}
             except Exception as e:
@@ -240,7 +240,11 @@ def main():
     if a.dry_run or not env.get("SHEETS_WEBHOOK_URL"):
         print("Dry run / sheet not connected: saved to output/ only.")
         return
-    sheet_append(env, TAB, COLUMNS, rows)
+    for cat, tab in config.TABS.items():
+        if cat != "route":
+            sheet_append(env, tab, COLUMNS, [r for r in rows if r["Category"] == cat])
+    other = [r for r in rows if r["Category"] not in config.TABS]
+    sheet_append(env, config.TABS["scholarship"] if not other else "Other", COLUMNS, other)
     sheet_append(env, ROUTES_TAB, ROUTE_COLUMNS, routes)
 
 

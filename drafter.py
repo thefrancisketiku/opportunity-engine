@@ -1,5 +1,5 @@
 """
-Drafter: for every Opportunities row Francis (or Claude's weekly review) sets to Status = "Go", Claude Opus 5.5
+Drafter: for every row on any category tab Francis (or Claude's weekly review) sets to Status = "Go", Claude Opus 5.5
 writes the application pack from the official page + profile.json + answer_bank.md:
   - what the application asks for (fields, essays, word limits, documents) as a checklist
   - a draft of every essay/answer, within word limits
@@ -12,10 +12,10 @@ Francis reviews, then Claude fills the portal in a session and Francis clicks Su
 """
 import argparse, datetime as dt
 
-from common import HERE, OUT, Claude, WRITER_MODEL, load_env, page_text, sheet_append, sheet_rows, sheet_update
+from common import all_opp_rows, HERE, OUT, Claude, WRITER_MODEL, load_env, page_text, sheet_append, sheet_rows, sheet_update
 
 DRAFT_DIR = OUT / "drafts"
-DRAFT_COLUMNS = ["Date", "Key", "Title", "Deadline", "Official link", "Checklist", "Draft", "Status"]
+DRAFT_COLUMNS = ["Date", "Tab", "Key", "Title", "Deadline", "Official link", "Checklist", "Draft", "Status"]
 
 SYSTEM = """You write applications for Francis Ketiku. Rules:
 - Use ONLY facts from the profile and answer bank. Never invent numbers, roles, awards, clients or results.
@@ -38,7 +38,7 @@ def main():
     ap.add_argument("--key", default="")
     a = ap.parse_args()
     env = load_env()
-    rows = sheet_rows(env, "Opportunities")
+    rows = all_opp_rows(env)
     todo = [r for r in rows if (r.get("Key") == a.key if a.key else r.get("Status", "").strip().lower() == "go")][:a.max]
     if not todo:
         print("Nothing set to Go."); return
@@ -61,11 +61,12 @@ def main():
         check, _, rest = md.partition("## Drafts")
         out.append({"Date": dt.date.today().isoformat(), "Key": r["Key"], "Title": r["Title"], "Deadline": r["Deadline"],
                     "Official link": r["Official link"], "Checklist": check.strip()[:45000],
-                    "Draft": ("## Drafts" + rest)[:45000], "Status": "Review"})
-        ups.append({"key": r["Key"], "fields": {"Status": "Drafted"}})
+                    "Draft": ("## Drafts" + rest)[:45000], "Status": "Review", "Tab": r["_tab"]})
+        ups.append((r["_tab"], {"key": r["Key"], "fields": {"Status": "Drafted"}}))
         print(f"  drafted: {r['Title']}  (spent ${claude.spent:.2f})")
     sheet_append(env, "Drafts", DRAFT_COLUMNS, out)
-    sheet_update(env, "Opportunities", ups)
+    for tab in {t for t, _ in ups}:
+        sheet_update(env, tab, [u for t, u in ups if t == tab])
 
 
 if __name__ == "__main__":

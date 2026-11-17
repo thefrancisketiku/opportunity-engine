@@ -2,7 +2,7 @@
 import datetime as dt, html, smtplib, ssl
 from email.mime.text import MIMEText
 
-from common import load_env, sheet_rows
+from common import all_opp_rows, load_env, sheet_rows
 
 ACTIVE = {"new", "shortlist", "go", "drafted"}
 
@@ -17,7 +17,7 @@ def num(x, default=0.0):
 def main():
     env = load_env()
     today = dt.date.today()
-    rows = sheet_rows(env, "Opportunities")
+    rows = all_opp_rows(env)
     routes = [r for r in sheet_rows(env, "Routes") if r.get("Date found") == today.isoformat()]
     new = sorted([r for r in rows if r.get("Date found") == today.isoformat()], key=lambda r: -num(r.get("Score")))[:10]
     soon = []
@@ -33,7 +33,7 @@ def main():
         print("Nothing to report today."); return
 
     def li(r, extra=""):
-        return (f'<li><b>{html.escape(r["Title"])}</b> ({html.escape(r.get("Category", ""))}, {html.escape(r.get("Country / region", ""))})'
+        return (f'<li><b>{html.escape(r["Title"])}</b> ({html.escape(r.get("_tab", ""))}, {html.escape(r.get("Country / region", ""))})'
                 f' {extra}<br>{html.escape(r.get("Funding", ""))} · deadline {html.escape(r.get("Deadline", ""))} · score {r.get("Score", "")}'
                 f'<br><i>{html.escape(r.get("Why it fits", ""))}</i> · <a href="{r.get("Official link", "")}">link</a></li>')
 

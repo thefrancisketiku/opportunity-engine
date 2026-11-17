@@ -196,3 +196,15 @@ class Claude:
 
 def save_json(name, obj):
     (OUT / name).write_text(json.dumps(obj, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+def all_opp_rows(env):
+    """Every row on every category tab, each tagged with its tab name in "_tab"."""
+    import config
+    out = []
+    for tab in config.OPP_TABS:
+        try:
+            out += [{**r, "_tab": tab} for r in sheet_rows(env, tab)]
+        except Exception as e:
+            print(f"(couldn't read {tab}: {e})")
+    return out
