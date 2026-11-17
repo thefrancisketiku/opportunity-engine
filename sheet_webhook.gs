@@ -106,3 +106,6 @@ function setup_(ss) {
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// Run once from the editor: builds every tab now (and triggers Google's permission prompt).
+function setupSheet() { setup_(SpreadsheetApp.getActiveSpreadsheet()); }
