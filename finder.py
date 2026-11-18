@@ -16,7 +16,7 @@ Usage:
 """
 import argparse, datetime as dt, hashlib, json, re
 from concurrent.futures import ThreadPoolExecutor
-from typing import List
+from typing import List, Literal
 
 from pydantic import BaseModel
 
@@ -41,7 +41,7 @@ AGGREGATOR = re.compile(r"opportunitydesk|opportunitiesforafricans|scholarsavenu
 class Opp(BaseModel):
     title: str
     organisation: str
-    category: str                 # scholarship|fellowship|speaking|travel|membership|award|route
+    category: Literal["scholarship", "fellowship", "speaking", "travel", "membership", "award", "route"]
     country_or_region: str
     funding: str                  # "Fully funded", "Partial: EUR 5,000", "Free to join", "Paid membership: GBP 175/yr", ...
     deadline: str                 # YYYY-MM-DD, "rolling", or "" if not stated
@@ -78,10 +78,16 @@ Scoring fit_score 0-10 (10 = must apply):
 - Speaking: real stages (TEDx, recognised conferences, UN/Commonwealth/youth forums), not pay-to-speak.
 - Membership: anything that raises status and gives access to meaningful connections (any field he works in, incl.
   prestigious social clubs). Cost is fine if modest; note it in funding.
+- Youth summits/forums/"assemblies" that charge delegates a participation or registration fee (e.g. Youth Global Forum,
+  NGLA, Future Diplomats-style events) are pay-to-play: eligible=false unless a fully funded seat is offered (then travel).
+- Conferences/forums that fund his place go in category "travel"; calls for speakers go in "speaking".
 - Low: paid summits, pay-to-play awards, mass "certificate" programmes, Nigeria-only small local events, scams.
-eligible=false if: age limit excludes a 23-year-old; requires full-time work experience he lacks (he has 0 years full-time);
-requires citizenship of another country; deadline already passed; application fee (unless it is a university's normal
-application fee - then eligible=true and put the fee in application_fee).
+eligible=false ONLY if: age limit excludes a 23-year-old; requires full-time work experience he lacks (he has 0 years
+full-time); requires citizenship/residence of another country; deadline already passed; or an entry/application fee to
+apply for a scholarship, fellowship, award or speaking slot (pay-to-play). A university's normal application fee is fine.
+A short deadline is NOT a reason for eligible=false: keep it and put the urgency in watch_outs.
+Membership dues/subscriptions are normal: membership stays eligible; put the dues in application_fee if stated.
+application_fee: the exact amount if the page states one, otherwise "" (never "not stated").
 category "route": immigration/residency/citizenship rule changes or draws. Fill route_change and route_effective;
 fit_score = how much it matters to his country plan."""
 
@@ -178,7 +184,10 @@ def main():
     if env.get("SHEETS_WEBHOOK_URL"):
         for tab in config.OPP_TABS + [ROUTES_TAB]:
             try:
-                existing |= {r.get("Key", "").lower() for r in sheet_rows(env, tab)}
+                rs = sheet_rows(env, tab)
+                existing |= {r.get("Key", "").lower() for r in rs}
+                if tab == config.TABS["membership"]:
+                    existing |= {"org:" + re.sub(r"[^a-z]", "", r.get("Organisation", "").lower())[:40] for r in rs}
             except Exception as e:
                 print(f"(couldn't read {tab}: {e})")
 
@@ -201,15 +210,23 @@ def main():
             raw.append({"url": c["url"], **o.model_dump()})
             k = key_for(o)
             d, days = parse_deadline(o.deadline, today)
+            if o.category == "membership":
+                mk = "org:" + re.sub(r"[^a-z]", "", o.organisation.lower())[:40]
+                if mk in existing:
+                    dropped["already in sheet"] = dropped.get("already in sheet", 0) + 1; continue
+                existing.add(mk)
             if k in existing:
                 dropped["already in sheet"] = dropped.get("already in sheet", 0) + 1; continue
             if d and days < 0:
                 dropped["deadline passed"] = dropped.get("deadline passed", 0) + 1; continue
             if not o.eligible:
+                print(f"    x ineligible: {o.title[:60]} | {o.ineligible_reason[:140]}")
                 dropped["not eligible"] = dropped.get("not eligible", 0) + 1; continue
-            if re.fullmatch(r"\W*(none|no|nil|free|n/?a|0|\$?0(\.00)?|not (stated|mentioned|specified|listed)|unknown|no (application )?fee.*|none (stated|mentioned)|-)\W*", o.application_fee.strip(), re.I):
+            fee = o.application_fee.strip()
+            if not re.search(r"\d", fee) or re.search(r"not (stated|given|listed|mentioned|specified|shown)|unknown|unclear|no (application |entry )?fee|^(none|free|nil|n/?a)", fee, re.I):
                 o.application_fee = ""
-            if o.application_fee and not re.search(r"universit|uni-assist|college", o.application_fee + o.organisation, re.I):
+            if o.application_fee and o.category != "membership" and not re.search(r"universit|uni-assist|college", o.application_fee + o.organisation, re.I):
+                print(f"    x fee: {o.title[:60]} | {o.organisation[:40]} | {o.application_fee[:100]}")
                 dropped["application fee"] = dropped.get("application fee", 0) + 1; continue
             if o.fit_score < a.min_fit:
                 dropped["low fit"] = dropped.get("low fit", 0) + 1; continue
