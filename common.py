@@ -27,7 +27,8 @@ def load_env():
                 if "=" in line and not line.strip().startswith("#"):
                     k, v = line.split("=", 1)
                     env[k.strip()] = v.strip().strip('"')
-    env.update({k: v for k, v in os.environ.items() if k in KEYS and v and not v.startswith("sk-ant-usr")})
+    # .env.txt wins locally; on GitHub Actions (no file) the secrets come in as env vars.
+    env.update({k: v for k, v in os.environ.items() if k in KEYS and v and not env.get(k)})
     return env
 
 

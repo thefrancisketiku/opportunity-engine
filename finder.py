@@ -207,6 +207,8 @@ def main():
                 dropped["deadline passed"] = dropped.get("deadline passed", 0) + 1; continue
             if not o.eligible:
                 dropped["not eligible"] = dropped.get("not eligible", 0) + 1; continue
+            if re.fullmatch(r"\W*(none|no|nil|free|n/?a|0|\$?0(\.00)?|not (stated|mentioned|specified|listed)|unknown|no (application )?fee.*|none (stated|mentioned)|-)\W*", o.application_fee.strip(), re.I):
+                o.application_fee = ""
             if o.application_fee and not re.search(r"universit|uni-assist|college", o.application_fee + o.organisation, re.I):
                 dropped["application fee"] = dropped.get("application fee", 0) + 1; continue
             if o.fit_score < a.min_fit:
