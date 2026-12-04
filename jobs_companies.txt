@@ -280,3 +280,19 @@ helpscout
 crisp
 tidio
 gorgias
+# --- Finland, hires internationals direct (from IG reel abdidoesstuff, 4 Dec) ---
+wolt
+relexsolutions
+relex
+aiven
+smartly
+rovio
+housemarque
+supercell
+oura
+ouraring
+iceye
+varjo
+kempower
+iqm
+iqmfinland
