@@ -2,6 +2,9 @@
 "1password": [],
 "1x": [],
 "adept": [],
+"agency": [
+"greenhouse"
+],
 "agilityrobotics": [],
 "ahrefs": [],
 "airbyte": [],
@@ -734,6 +737,7 @@
 "helpscout": "2026-12-04",
 "crisp": "2026-12-04",
 "tidio": "2026-12-04",
-"gorgias": "2026-12-04"
+"gorgias": "2026-12-04",
+"agency": "2026-12-04"
 }
 }
