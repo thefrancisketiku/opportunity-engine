@@ -1,0 +1,28 @@
+# Remote Job Finder: daily 06:40 WAT -> "Remote jobs" tab. No paid APIs.
+# Also triggered by cron-job.org via workflow_dispatch (GitHub's own cron sometimes drops runs).
+name: remote-job-finder
+on:
+  schedule:
+    - cron: "40 5 * * *"
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: jobs, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SHEETS_WEBHOOK_URL: ${{ secrets.SHEETS_WEBHOOK_URL }}
+      SHEETS_TOKEN: ${{ secrets.SHEETS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Find remote jobs
+        run: python -u jobs_finder.py
+      - name: Remember which company boards exist
+        run: |
+          git config user.name "opportunity-bot"; git config user.email "bot@users.noreply.github.com"
+          git add jobs_boards.json && git commit -m "boards $(date -u +%F)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; echo "push failed"
