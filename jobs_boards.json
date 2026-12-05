@@ -12,6 +12,7 @@
 "ashby",
 "greenhouse"
 ],
+"aiven": [],
 "akamai": [],
 "alignerr": [],
 "andela": [
@@ -175,11 +176,17 @@
 "greenhouse"
 ],
 "hotjar": [],
+"housemarque": [
+"greenhouse"
+],
 "hubspot": [],
 "huggingface": [],
 "humanloop": [],
 "hume": [
 "greenhouse"
+],
+"iceye": [
+"ashby"
 ],
 "ideogram": [
 "ashby"
@@ -194,10 +201,15 @@
 "invisibletech": [
 "greenhouse"
 ],
+"iqm": [
+"lever"
+],
+"iqmfinland": [],
 "jasper": [],
 "jumia": [],
 "kajabi": [],
 "keepsafe": [],
+"kempower": [],
 "khanacademy": [
 "greenhouse"
 ],
@@ -286,6 +298,10 @@
 "okra": [],
 "okta": [],
 "openai": [],
+"oura": [
+"greenhouse"
+],
+"ouraring": [],
 "outlier": [],
 "oyster": [
 "ashby"
@@ -333,6 +349,10 @@
 "reka": [
 "ashby"
 ],
+"relex": [
+"greenhouse"
+],
+"relexsolutions": [],
 "remote": [
 "greenhouse"
 ],
@@ -345,6 +365,7 @@
 ],
 "retool": [],
 "rippling": [],
+"rovio": [],
 "runwayml": [],
 "rws": [
 "lever"
@@ -363,6 +384,7 @@
 "ashby"
 ],
 "skildai": [],
+"smartly": [],
 "snorkelai": [
 "greenhouse"
 ],
@@ -395,6 +417,9 @@
 "ashby"
 ],
 "supabase": [
+"ashby"
+],
+"supercell": [
 "ashby"
 ],
 "surgehq": [],
@@ -433,6 +458,7 @@
 "upwork": [
 "greenhouse"
 ],
+"varjo": [],
 "vercel": [
 "ashby",
 "greenhouse"
@@ -457,6 +483,9 @@
 "greenhouse"
 ],
 "wix": [],
+"wolt": [
+"greenhouse"
+],
 "workos": [],
 "writer": [
 "ashby"
@@ -738,6 +767,21 @@
 "crisp": "2026-12-04",
 "tidio": "2026-12-04",
 "gorgias": "2026-12-04",
-"agency": "2026-12-04"
+"agency": "2026-12-04",
+"wolt": "2026-12-05",
+"relexsolutions": "2026-12-05",
+"relex": "2026-12-05",
+"aiven": "2026-12-05",
+"smartly": "2026-12-05",
+"rovio": "2026-12-05",
+"housemarque": "2026-12-05",
+"supercell": "2026-12-05",
+"oura": "2026-12-05",
+"ouraring": "2026-12-05",
+"iceye": "2026-12-05",
+"varjo": "2026-12-05",
+"kempower": "2026-12-05",
+"iqm": "2026-12-05",
+"iqmfinland": "2026-12-05"
 }
 }
