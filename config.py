@@ -98,6 +98,32 @@ QUERIES = [
     ("Estonia OR Portugal OR Ireland digital nomad OR startup visa OR critical skills change", "route", "qdr:m"),
 ]
 
+# Francis's "30 websites for PhD and Master scholarships" list (added 21 Dec 2026, every site checked that day).
+# Searched through Google (several block bots), SITES_PER_RUN a day in rotation on top of QUERIES.
+# Left out: bandi.miur.it and scholarship-positions.com (do not load), phdinfrance.com, phdposition.com and
+# postgraduatescholarships.co.uk (parked or empty), the Facebook group (login only), mercor.com (jobs, no scholarships).
+_FUNDED = f"fully funded scholarship master's OR PhD {Y} engineering OR AI OR robotics"
+SITES = {   # domain: (search words, freshness)
+    "findaphd.com": (_FUNDED, "qdr:m"), "academicpositions.com": (_FUNDED, "qdr:m"),
+    "scholars4dev.com": (f"fully funded master's scholarship {Y}", "qdr:m"),
+    "jobs.sciencecareers.org": ("fully funded PhD engineering OR AI OR robotics", "qdr:m"),
+    "studyinternational.com": (f"scholarships master's {Y}", ""), "scholarshipdb.net": (_FUNDED, "qdr:m"),
+    "sciencejobs.org": ("PhD position engineering OR AI OR robotics", "qdr:m"),
+    "jobs.ac.uk": ("funded PhD studentship international engineering OR AI OR robotics", "qdr:m"),
+    "euraxess.ec.europa.eu": ("fully funded PhD OR scholarship engineering OR AI OR robotics", "qdr:m"),
+    "all-acad.com": ("PhD scholarship engineering", ""), "grants.at": ("scholarship master OR PhD international students", ""),
+    "opportunitiescorners.com": (f"fully funded {Y}", "qdr:m"), "jobs.csiro.au": ("PhD scholarship OR studentship", ""),
+    "chinesescholarshipcouncil.com": (f"master's scholarship {Y}", ""), "cuas.cn": ("scholarship international students", ""),
+    "securemyscholarship.com": ("fully funded master's scholarship", ""),
+    "universitypositions.eu": ("PhD position engineering OR AI OR robotics", "qdr:m"),
+    "phdportal.com": ("scholarship engineering fully funded", ""),
+    "scholarshiproar.com": (f"fully funded master's scholarship {Y}", "qdr:m"),
+    "postdocjobs.com": ("PhD OR fellowship engineering", "qdr:m"), "vacancyedu.com": ("PhD fully funded engineering OR AI OR robotics", "qdr:m"),
+    "scholarships.com": ("international graduate engineering scholarship", ""),
+}
+SITES_PER_RUN = 5                       # the whole list comes round about once a week
+SITE_QUERIES = [(f"site:{d} {w}", "scholarship", f) for d, (w, f) in SITES.items()]
+
 # Never worth reading
 SKIP_DOMAINS = ["facebook.com", "instagram.com", "tiktok.com", "youtube.com", "pinterest.", "quora.com", "x.com",
                 "twitter.com", "scribd.com", "slideshare.", "amazon.", "reddit.com/r/", "nairaland.com"]

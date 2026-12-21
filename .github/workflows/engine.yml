@@ -9,6 +9,8 @@ permissions: { contents: write }
 concurrency: { group: engine, cancel-in-progress: false }
 jobs:
   run:
+    # Pause switch: repo variable PAUSED = 1 skips every run (free). Set to 0 to restart.
+    if: ${{ vars.PAUSED != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

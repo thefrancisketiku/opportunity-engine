@@ -138,6 +138,12 @@ def todays_queries(category, n):
     return (pool + pool)[start:start + n]
 
 
+def todays_sites(n):
+    pool = config.SITE_QUERIES
+    start = (dt.date.today().toordinal() * n) % len(pool)
+    return (pool + pool)[start:start + min(n, len(pool))]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--searches", type=int, default=24)
@@ -145,6 +151,7 @@ def main():
     ap.add_argument("--pages", type=int, default=45, help="max new pages read per run")
     ap.add_argument("--category", default="", choices=[""] + config.CATEGORIES)
     ap.add_argument("--min-fit", type=int, default=5)
+    ap.add_argument("--sites", type=int, default=config.SITES_PER_RUN, help="scholarship websites searched this run")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -157,14 +164,17 @@ def main():
     system = SYSTEM.format(profile=profile, today=today.isoformat(), year=config.Y)
 
     # 1. search
-    budget = Budget(a.searches)
+    sites = todays_sites(a.sites) if a.category in ("", "scholarship") and a.sites else []
+    budget = Budget(a.searches + len(sites))
     seen = read_lines(SEEN)
-    queries = todays_queries(a.category, a.searches)
+    queries = sites + (todays_queries(a.category, a.searches) if a.searches else [])
     print(f"Opportunity Finder {today} | {len(queries)} searches | cap ${a.cap:.2f}")
     with ThreadPoolExecutor(6) as ex:
         results = list(ex.map(lambda q: (q, serper(q[0], env["SERPER_API_KEY"], budget, tbs=q[2])), queries))
     cands, got = [], set()
     for (q, cat, _), hits in results:
+        if q.startswith("site:") and (q, cat, _) in sites:
+            hits = hits[:4]            # a few per website, so the general searches keep their share of the pages
         for h in hits:
             u = h.get("link", "")
             n = norm_url(u)
