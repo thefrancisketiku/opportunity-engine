@@ -1,16 +1,14 @@
 # Remote Job Finder: daily 06:40 WAT -> "Remote jobs" tab. No paid APIs.
-# Also triggered by cron-job.org via workflow_dispatch (GitHub's own cron sometimes drops runs).
+# Triggered by cron-job.org via workflow_dispatch only; GitHub's own cron ran a second paid copy (removed 21 Dec 2026).
 name: remote-job-finder
 on:
-  schedule:
-    - cron: "40 5 * * *"
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: jobs, cancel-in-progress: false }
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     env:
       SHEETS_WEBHOOK_URL: ${{ secrets.SHEETS_WEBHOOK_URL }}
       SHEETS_TOKEN: ${{ secrets.SHEETS_TOKEN }}

@@ -1,9 +1,7 @@
 # Opportunity Engine: weekdays 06:10 WAT find -> draft anything set to Go -> email digest.
-# Also triggered by cron-job.org via workflow_dispatch (GitHub's own cron sometimes drops runs).
+# Triggered by cron-job.org via workflow_dispatch only; GitHub's own cron ran a second paid copy (removed 21 Dec 2026).
 name: opportunity-engine
 on:
-  schedule:
-    - cron: "10 5 * * 1-5"
   workflow_dispatch:
     inputs:
       searches: { description: "Serper searches", default: "24" }
@@ -12,7 +10,7 @@ concurrency: { group: engine, cancel-in-progress: false }
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     env:
       SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
